@@ -1,6 +1,6 @@
-"use client";
+"use client"; // REQUIRED: This is a client component for state management
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ChevronDown, Plus, CheckCircle2 } from "lucide-react";
 import Header from "../components/Header";
 import Image from "next/image";
@@ -15,7 +15,10 @@ const CURRENCIES = [
 export default function WithdrawPage() {
   // --- STATE MANAGEMENT ---
   const [selectedCurrency, setSelectedCurrency] = useState("COP");
-  const [isSubmitted, setIsSubmitted] = useState(false); // ADDED: Tracks if the process is finished
+  const [isSubmitted, setIsSubmitted] = useState(false); // Tracks if the process is finished
+
+  // Reference for the hidden file input
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // If the process is finished, show the success view
   if (isSubmitted) {
@@ -23,13 +26,10 @@ export default function WithdrawPage() {
       <>
         <Header />
         <div className="flex items-center justify-center min-h-[70vh] max-md:px-4 max-md:min-h-auto">
-          {/* SUCCESS CARD: Based on image_33bede.png */}
-          <div className="bg-white md:p-20 max-w-3xl w-full  flex flex-col items-center text-center space-y-12 animate-in fade-in zoom-in duration-500">
-            {/* SUCCESS ICON: Replaced with an Image or Lucide icon similar to the design */}
+          {/* SUCCESS CARD */}
+          <div className="bg-white md:p-20 max-w-3xl w-full flex flex-col items-center text-center space-y-12 animate-in fade-in zoom-in duration-500">
+            {/* SUCCESS ICON */}
             <div className="relative w-24 h-24">
-              {/* Note: In your project, you might want to use the specific
-                  orange arrow asset here. For now, I'll use a styled container.
-               */}
               <div
                 className="rounded-full shadow-lg shadow-orange-500/20 bg-center bg-no-repeat bg-contain w-24 h-24"
                 style={{ backgroundImage: "url(/icons/xenta-check.svg)" }}
@@ -53,109 +53,114 @@ export default function WithdrawPage() {
     );
   }
 
+  // CHANGED: Added renderCard abstraction helper for layout stability and logic reuse
+  const renderCard = (currency: any) => {
+    const isActive = selectedCurrency === currency.id;
+    return (
+      <div
+        onClick={() => setSelectedCurrency(currency.id)}
+        className="relative p-5 rounded-2xl cursor-pointer overflow-hidden group min-h-[140px] flex flex-col justify-between transition-transform active:scale-95 w-full"
+      >
+        {/* LAYER 1: Inactive Background */}
+        <div
+          className={`absolute inset-0 rounded-2xl transition-opacity duration-700 ease-in-out border-orange-xenta-white bg-white ${
+            isActive ? "opacity-0" : "opacity-100"
+          }`}
+        />
+
+        {/* LAYER 2: Active Background */}
+        <div
+          className={`absolute inset-0 rounded-2xl transition-opacity duration-700 ease-in-out bg-dark-xenta ${
+            isActive ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* CONTENT */}
+        <div className="relative z-10 flex flex-col h-full justify-between">
+          <div className="flex justify-between items-start">
+            <p
+              className={`font-zalando font-bold text-lg transition-colors duration-700 ${
+                isActive ? "text-white" : "text-orange-xenta"
+              }`}
+            >
+              {currency.name}
+            </p>
+
+            <div
+              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-700 ${
+                isActive ? "border-orange-xenta" : "border-xenta-gray"
+              }`}
+            >
+              <div
+                className={`w-2.5 h-2.5 rounded-full transition-all duration-700 ${
+                  isActive
+                    ? "bg-orange-xenta opacity-100 scale-100"
+                    : "bg-transparent opacity-0 scale-50"
+                }`}
+              />
+            </div>
+          </div>
+
+          <div className="text-center flex flex-col items-center">
+            <p
+              className={`font-zalando font-bold text-2xl transition-colors duration-700 ${
+                isActive ? "text-white" : "text-orange-xenta"
+              }`}
+            >
+              {currency.amount}
+            </p>
+            <p
+              className={`font-manrope text-xs mt-1 transition-colors duration-700 ${
+                isActive ? "text-white/60" : "text-xenta-gray-dark"
+              }`}
+            >
+              Disponible
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
       <Header />
       <div className="max-lg:px-4 max-lg:pb-24 max-lg:space-y-4 space-y-8">
-        <h1 className="font-zalando text-[32px] font-bold text-xenta-darker">
+        {/* CHANGED: Replaced arbitrary static 32px text utility with dynamic scaling design tokens */}
+        <h1 className="font-zalando text-z-2xl font-bold text-xenta-darker">
           Realiza retiro
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8 items-start">
           {/* --- LEFT COLUMN: WALLETS/BALANCES --- */}
-          <div className="bg-white rounded-[25px] p-6 shadow-sm border border-xenta-gray/10 max-lg:p-2">
+          {/* CHANGED: Inserted min-w-0 layout fix configuration rule */}
+          <div className="bg-white rounded-[25px] p-6 shadow-sm border border-xenta-gray/10 min-w-0">
             <h2 className="font-zalando text-xl font-bold text-xenta-darker mb-6">
               Mis saldos
             </h2>
 
-            <div className="space-y-4">
-              {CURRENCIES.map((currency) => {
-                const isActive = selectedCurrency === currency.id;
+            {/* CHANGED: Clean responsive CSS native horizontal scroll track layout wrapper */}
+            <div className="lg:hidden flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {CURRENCIES.map((currency) => (
+                <div
+                  key={currency.id}
+                  className="w-[85%] sm:w-[48%] md:w-[32%] shrink-0 snap-center"
+                >
+                  {renderCard(currency)}
+                </div>
+              ))}
+            </div>
 
-                return (
-                  <div
-                    key={currency.id}
-                    onClick={() => setSelectedCurrency(currency.id)}
-                    className="relative p-5 rounded-2xl cursor-pointer overflow-hidden group min-h-[140px] flex flex-col justify-between"
-                  >
-                    {/* LAYER 1: Inactive Background (White with Gradient Border)
-                        ADDED: 'rounded-2xl' to match the parent container.
-                    */}
-                    <div
-                      className={`absolute inset-0 rounded-2xl transition-opacity duration-700 ease-in-out border-orange-xenta-white bg-white ${
-                        isActive ? "opacity-0" : "opacity-100"
-                      }`}
-                    />
-
-                    {/* LAYER 2: Active Background (Dark Gradient)
-                        ADDED: 'rounded-2xl' to ensure the dark fill stays inside the curves.
-                    */}
-                    <div
-                      className={`absolute inset-0 rounded-2xl transition-opacity duration-700 ease-in-out bg-dark-xenta ${
-                        isActive ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-
-                    {/* CONTENT: Using flexbox for better internal alignment */}
-                    <div className="relative z-10 flex flex-col h-full justify-between">
-                      {/* HEADER: Currency Name and Radio Button
-                          CHANGED: Radio is now part of a flex row instead of 'top-0 right-0'
-                          to respect the parent's padding.
-                      */}
-                      <div className="flex justify-between items-start">
-                        <p
-                          className={`font-zalando font-bold text-lg transition-colors duration-700 ${
-                            isActive ? "text-white" : "text-orange-xenta"
-                          }`}
-                        >
-                          {currency.name}
-                        </p>
-
-                        <div
-                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-700 ${
-                            isActive
-                              ? "border-orange-xenta"
-                              : "border-xenta-gray"
-                          }`}
-                        >
-                          <div
-                            className={`w-2.5 h-2.5 rounded-full transition-all duration-700 ${
-                              isActive
-                                ? "bg-orange-xenta opacity-100 scale-100"
-                                : "bg-transparent opacity-0 scale-50"
-                            }`}
-                          />
-                        </div>
-                      </div>
-
-                      {/* BODY: Amount and Availability
-                          Centered vertically in the remaining space.
-                      */}
-                      <div className="text-center flex flex-col items-center">
-                        <p
-                          className={`font-zalando font-bold text-2xl transition-colors duration-700 ${
-                            isActive ? "text-white" : "text-orange-xenta"
-                          }`}
-                        >
-                          {currency.amount}
-                        </p>
-                        <p
-                          className={`font-manrope text-xs mt-1 transition-colors duration-700 ${
-                            isActive ? "text-white/60" : "text-xenta-gray-dark"
-                          }`}
-                        >
-                          Disponible
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+            {/* CHANGED: Desktop representation mapping logic stack */}
+            <div className="hidden lg:flex flex-col gap-4">
+              {CURRENCIES.map((currency) => (
+                <div key={currency.id}>{renderCard(currency)}</div>
+              ))}
             </div>
           </div>
 
           {/* --- RIGHT COLUMN: WITHDRAWAL FORM --- */}
-          <div className="bg-white rounded-[25px] p-10 shadow-sm border border-xenta-gray/10 space-y-10">
+          <div className="bg-white rounded-[25px] p-10 shadow-sm border border-xenta-gray/10 space-y-10 max-lg:p-4">
             <div className="space-y-4">
               <label className="font-zalando font-bold text-xenta-darker text-lg">
                 Cantidad a retirar
@@ -202,7 +207,6 @@ export default function WithdrawPage() {
               />
             </div>
 
-            {/* UPDATED: Retirar button now triggers the success state */}
             <div className="flex justify-center pt-2">
               <button
                 onClick={() => setIsSubmitted(true)}

@@ -13,12 +13,10 @@ const CURRENCIES = [
 ];
 
 export default function TransferPage() {
-  // --- STATE MANAGEMENT ---
   const [selectedCurrency, setSelectedCurrency] = useState("COP");
   const [transferMode, setTransferMode] = useState<"crypto" | "fiat">("crypto");
   const [fileName, setFileName] = useState<string | null>(null);
 
-  // Reference for the hidden file input
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -27,104 +25,105 @@ export default function TransferPage() {
     }
   };
 
+  const renderCard = (currency: any) => {
+    const isActive = selectedCurrency === currency.id;
+    return (
+      // CHANGED: Removed the 'px-2 pb-2' wrapper because flex 'gap' in the parent handles spacing now.
+      <div
+        onClick={() => setSelectedCurrency(currency.id)}
+        className="relative p-5 rounded-2xl cursor-pointer overflow-hidden group min-h-[140px] flex flex-col justify-between transition-transform active:scale-95 w-full"
+      >
+        {/* LAYER 1: Inactive Background */}
+        <div
+          className={`absolute inset-0 rounded-2xl transition-opacity duration-700 ease-in-out border-orange-xenta-white bg-white ${
+            isActive ? "opacity-0" : "opacity-100"
+          }`}
+        />
+
+        {/* LAYER 2: Active Background */}
+        <div
+          className={`absolute inset-0 rounded-2xl transition-opacity duration-700 ease-in-out bg-dark-xenta ${
+            isActive ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        {/* CONTENT */}
+        <div className="relative z-10 flex flex-col h-full justify-between">
+          <div className="flex justify-between items-start">
+            <p
+              className={`font-zalando font-bold text-lg transition-colors duration-700 ${
+                isActive ? "text-white" : "text-orange-xenta"
+              }`}
+            >
+              {currency.name}
+            </p>
+
+            <div
+              className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-700 ${
+                isActive ? "border-orange-xenta" : "border-xenta-gray"
+              }`}
+            >
+              <div
+                className={`w-2.5 h-2.5 rounded-full transition-all duration-700 ${
+                  isActive
+                    ? "bg-orange-xenta opacity-100 scale-100"
+                    : "bg-transparent opacity-0 scale-50"
+                }`}
+              />
+            </div>
+          </div>
+
+          <div className="text-center flex flex-col items-center">
+            <p
+              className={`font-zalando font-bold text-2xl transition-colors duration-700 ${
+                isActive ? "text-white" : "text-orange-xenta"
+              }`}
+            >
+              {currency.amount}
+            </p>
+            <p
+              className={`font-manrope text-xs mt-1 transition-colors duration-700 ${
+                isActive ? "text-white/60" : "text-xenta-gray-dark"
+              }`}
+            >
+              Disponible
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <>
       <Header />
-      <div className="max-md:px-4 space-y-8 pb-24">
+      <div className="max-md:px-4 space-y-8 max-md:pb-24">
         <h1 className="font-zalando text-[32px] font-bold text-xenta-darker">
           Realiza tu transferencia
         </h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-8 items-start">
           {/* --- LEFT COLUMN: WALLETS/BALANCES --- */}
-          <div className="bg-white rounded-[25px] p-6 shadow-sm border border-xenta-gray/10">
+          <div className="bg-white rounded-[25px] p-6 shadow-sm border border-xenta-gray/10 min-w-0">
             <h2 className="font-zalando text-xl font-bold text-xenta-darker mb-6">
               Mis saldos
             </h2>
+            <div className="lg:hidden flex overflow-x-auto snap-x snap-mandatory gap-4 pb-2 w-full [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+              {CURRENCIES.map((currency) => (
+                <div
+                  key={currency.id}
+                  className="w-[85%] sm:w-[48%] md:w-[31%] shrink-0 snap-center"
+                >
+                  {renderCard(currency)}
+                </div>
+              ))}
+            </div>
 
-            <div className="space-y-4">
-              {CURRENCIES.map((currency) => {
-                const isActive = selectedCurrency === currency.id;
-
-                return (
-                  <div
-                    key={currency.id}
-                    onClick={() => setSelectedCurrency(currency.id)}
-                    className="relative p-5 rounded-2xl cursor-pointer overflow-hidden group min-h-[140px] flex flex-col justify-between"
-                  >
-                    {/* LAYER 1: Inactive Background (White with Gradient Border)
-                        ADDED: 'rounded-2xl' to match the parent container.
-                    */}
-                    <div
-                      className={`absolute inset-0 rounded-2xl transition-opacity duration-700 ease-in-out border-orange-xenta-white bg-white ${
-                        isActive ? "opacity-0" : "opacity-100"
-                      }`}
-                    />
-
-                    {/* LAYER 2: Active Background (Dark Gradient)
-                        ADDED: 'rounded-2xl' to ensure the dark fill stays inside the curves.
-                    */}
-                    <div
-                      className={`absolute inset-0 rounded-2xl transition-opacity duration-700 ease-in-out bg-dark-xenta ${
-                        isActive ? "opacity-100" : "opacity-0"
-                      }`}
-                    />
-
-                    {/* CONTENT: Using flexbox for better internal alignment */}
-                    <div className="relative z-10 flex flex-col h-full justify-between">
-                      {/* HEADER: Currency Name and Radio Button
-                          CHANGED: Radio is now part of a flex row instead of 'top-0 right-0'
-                          to respect the parent's padding.
-                      */}
-                      <div className="flex justify-between items-start">
-                        <p
-                          className={`font-zalando font-bold text-lg transition-colors duration-700 ${
-                            isActive ? "text-white" : "text-orange-xenta"
-                          }`}
-                        >
-                          {currency.name}
-                        </p>
-
-                        <div
-                          className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all duration-700 ${
-                            isActive
-                              ? "border-orange-xenta"
-                              : "border-xenta-gray"
-                          }`}
-                        >
-                          <div
-                            className={`w-2.5 h-2.5 rounded-full transition-all duration-700 ${
-                              isActive
-                                ? "bg-orange-xenta opacity-100 scale-100"
-                                : "bg-transparent opacity-0 scale-50"
-                            }`}
-                          />
-                        </div>
-                      </div>
-
-                      {/* BODY: Amount and Availability
-                          Centered vertically in the remaining space.
-                      */}
-                      <div className="text-center flex flex-col items-center">
-                        <p
-                          className={`font-zalando font-bold text-2xl transition-colors duration-700 ${
-                            isActive ? "text-white" : "text-orange-xenta"
-                          }`}
-                        >
-                          {currency.amount}
-                        </p>
-                        <p
-                          className={`font-manrope text-xs mt-1 transition-colors duration-700 ${
-                            isActive ? "text-white/60" : "text-xenta-gray-dark"
-                          }`}
-                        >
-                          Disponible
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+            {/* DESKTOP VIEW (Vertical List) */}
+            <div className="hidden lg:flex flex-col gap-4 space-y-4">
+              {CURRENCIES.map((currency) => (
+                <div key={currency.id}>{renderCard(currency)}</div>
+              ))}
             </div>
           </div>
 

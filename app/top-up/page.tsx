@@ -51,9 +51,9 @@ export default function RefreshPage() {
           Tipos de moneda a depositar
         </h1>
 
-        <div className="bg-white rounded-[40px] px-8 py-10 max-lg:px-6 max-lg:py-6 md:px-12 w-full shadow-[0_4px_30px_rgba(0,0,0,0.04)] flex flex-col items-center border border-xenta-gray/10 relative">
+        <div className="bg-white rounded-[40px] px-8 py-10 max-lg:px-4 max-md:px-0 max-lg:py-6 md:px-12 w-full shadow-[0_4px_30px_rgba(0,0,0,0.04)] flex flex-col items-center border border-xenta-gray/10 relative">
           {/* TOGGLE SECTION */}
-          <div className="bg-xenta-darker w-full rounded-2xl p-1.5 flex mb-12 max-lg:mb-8">
+          <div className="bg-xenta-darker w-full rounded-2xl p-1.5 flex mb-12 max-md:mb-4 max-lg:mb-8">
             <button
               onClick={() => {
                 setDepositType("crypto");
@@ -75,7 +75,7 @@ export default function RefreshPage() {
           </div>
 
           {/* DYNAMIC CONTENT AREA */}
-          <div className="text-center mb-8 w-full max-lg:mb-6">
+          <div className="text-center mb-8 w-full max-lg:mb-6 max-md:mb-4">
             {selectedCurrency ? (
               <div className="bg-[#f2f4f8] rounded-3xl p-6 border border-xenta-gray/5 animate-in fade-in zoom-in duration-500">
                 <p className="text-xenta-darker text-z-sm font-medium leading-relaxed">
