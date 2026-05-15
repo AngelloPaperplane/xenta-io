@@ -1,26 +1,236 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+    /* Fondo principal y texto */
+    --background: #f7f8fc;
+    --foreground: #1b1464;
+
+    /* Colores de marca Xenta (Actualizados según tu Figma) */
+    --xenta-orange-start: #ffac00;
+    --xenta-orange-end: #ff4b00;
+
+    --xenta-dark-start: #1b1464;
+    --xenta-dark-end: #030923;
+
+    --xenta-dark: #1b1464;
+    --xenta-darker: #1b1464;
+    --xenta-gray: #cbd5e1;
+    --xenta-gray-dark: #475569;
+
+    /* Colores para tarjetas blancas */
+    --card-white-start: #ffffff;
+    --card-white-end: #eaeaea;
+
+    --text-z-xs: 0.75rem; /* 12px (Piso mínimo) */
+    --text-z-sm: 0.75rem; /* 12px */
+    --text-z-sd: 0.8125rem; /* 13px */
+    --text-z-md: 0.875rem; /* 14px */
+    --text-z-lg: 1rem; /* 16px */
+    --text-z-xl: 1.125rem; /* 18px */
+    --text-z-2xl: 1.5rem; /* 24px */
+}
+
+@media (min-width: 520px) {
+    :root {
+        --text-z-xs: 0.75rem; /* 12px (Ajustado para no ser menor a 12px) */
+        --text-z-sm: 0.75rem; /* 12px */
+        --text-z-sd: 0.875rem; /* 14px */
+        --text-z-md: 1rem; /* 16px */
+        --text-z-lg: 1.125rem; /* 18px */
+        --text-z-xl: 1.25rem; /* 20px */
+        --text-z-2xl: 1.75rem; /* 28px */
+    }
+}
+
+/* --- ESCALA: TABLET (>= 768px) --- */
+@media (min-width: 768px) {
+    :root {
+        --text-z-xs: 0.75rem; /* 12px */
+        --text-z-sm: 0.8125rem; /* 13px */
+        --text-z-sd: 0.9375rem; /* 15px */
+        --text-z-md: 1.0625rem; /* 17px */
+        --text-z-lg: 1.1875rem; /* 19px */
+        --text-z-xl: 1.375rem; /* 22px */
+        --text-z-2xl: 2rem; /* 32px */
+    }
+}
+
+/* --- ESCALA: LAPTOP (>= 1024px) --- */
+@media (min-width: 1024px) {
+    :root {
+        --text-z-xs: 0.75rem; /* 12px */
+        --text-z-sm: 0.8125rem; /* 13px */
+        --text-z-sd: 0.9375rem; /* 15px */
+        --text-z-md: 1.0625rem; /* 17px */
+        --text-z-lg: 1.1875rem; /* 19px */
+        --text-z-xl: 1.375rem; /* 22px */
+        --text-z-2xl: 2rem; /* 32px */
+    }
+}
+
+/* --- ESCALA: DESKTOP (>= 1280px) ---
+   TUS VALORES ORIGINALES E INTOCABLES
+*/
+@media (min-width: 1280px) {
+    :root {
+        --text-z-xs: 0.75rem; /* 12px */
+        --text-z-sm: 0.875rem; /* 14px */
+        --text-z-sd: 1rem; /* 16px */
+        --text-z-md: 1.125rem; /* 18px */
+        --text-z-lg: 1.25rem; /* 20px */
+        --text-z-xl: 1.5rem; /* 24px */
+        --text-z-2xl: 2.25rem; /* 36px */
+    }
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+
+    /* Registro de gradientes para Tailwind v4 */
+    --background-image-orange-xenta: linear-gradient(
+        90deg,
+        var(--xenta-orange-start) 0%,
+        var(--xenta-orange-end) 100%
+    );
+    --background-image-dark-xenta: linear-gradient(
+        90deg,
+        var(--xenta-dark-start) 0%,
+        var(--xenta-dark-end) 100%
+    );
+    --background-image-card-white: linear-gradient(
+        110.94deg,
+        var(--card-white-start) -22.85%,
+        var(--card-white-end) 112.75%
+    );
+
+    --color-xenta-dark: var(--xenta-dark);
+    --color-xenta-darker: var(--xenta-darker);
+    --color-xenta-gray: var(--xenta-gray);
+    --color-xenta-gray-dark: var(--xenta-gray-dark);
+
+    --font-zalando: var(--font-zalando), sans-serif;
+    --font-manrope: var(--font-manrope), sans-serif;
+
+    --text-z-xs: var(--text-z-xs);
+    --text-z-sm: var(--text-z-sm);
+    --text-z-sd: var(--text-z-sd);
+    --text-z-md: var(--text-z-md);
+    --text-z-lg: var(--text-z-lg);
+    --text-z-xl: var(--text-z-xl);
+    --text-z-2xl: var(--text-z-2xl);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* --- Utilidades Personalizadas (Todo en uno) --- */
+
+@utility border-orange-xenta {
+    border: 1px solid transparent;
+    background-image:
+        linear-gradient(#030923, #030923),
+        linear-gradient(90deg, #ffac00 0%, #ff4b00 100%);
+
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
 }
+
+@utility border-orange-xenta-white {
+    border: 1px solid transparent;
+    background-image:
+        linear-gradient(white, white),
+        linear-gradient(90deg, $FFAC00 0%, #ff4b00 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+}
+
+@utility bg-orange-xenta {
+    background: linear-gradient(90deg, #ffac00 0%, #ff4b00 100%);
+}
+@utility bg-orange-xenta-vertical {
+    background: linear-gradient(320deg, #ffac00 0%, #ff4b00 100%);
+}
+@utility bg-dark-xenta {
+    background: linear-gradient(90deg, #1b1464 0%, #030923 100%);
+}
+
+@utility bg-card-white {
+    background: linear-gradient(110.94deg, #ffffff -22.85%, #eaeaea 112.75%);
+}
+
+@utility text-hero {
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
+    line-height: 1.2;
+}
+
+@utility text-orange-xenta {
+    background: linear-gradient(90deg, #ffac00 0%, #ff4b00 100%);
+    display: inline-block;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+@utility border-glass {
+    /* Este degradado simula el brillo del borde */
+    background: linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.4) 0%,
+        rgba(255, 255, 255, 0.1) 100%
+    );
+    padding: 1px; /* El grosor del borde */
+}
+
+/* --- Estilos Base --- */
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-manrope);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+/* Fallbacks de clases puras */
+.bg-orange-xenta {
+    background: linear-gradient(90deg, #ffac00 0%, #ff4b00 100%) !important;
+}
+.bg-orange-xenta-vertical {
+    background: linear-gradient(320deg, #ffac00 0%, #ff4b00 100%) !important;
+}
+
+.bg-card-white {
+    background: linear-gradient(
+        110.94deg,
+        #ffffff -22.85%,
+        #eaeaea 112.75%
+    ) !important;
+}
+
+.text-orange-xenta {
+    background: linear-gradient(90deg, #ffac00 0%, #ff4b00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    color: transparent;
+}
+
+.border-orange-xenta {
+    border: 1px solid transparent !important;
+    background-image:
+        linear-gradient(#030923, #030923),
+        linear-gradient(90deg, #ffac00 0%, #ff4b00 100%) !important;
+    background-origin: border-box !important;
+    background-clip: padding-box, border-box !important;
+}
+
+.border-orange-xenta-white {
+    border: 1px solid transparent !important;
+    background-image:
+        linear-gradient(white, white),
+        linear-gradient(90deg, #ffac00 0%, #ff4b00 100%) !important;
+    background-origin: border-box !important;
+    background-clip: padding-box, border-box !important;
 }
